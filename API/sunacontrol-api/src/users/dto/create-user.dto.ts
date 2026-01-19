@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsString, MaxLength, MinLength, Matches } from 'class-validator';
+import { IsNotEmpty, IsString, MaxLength, MinLength, Matches, IsInt } from 'class-validator';
 
 export class CreateUserDto {
   @IsString()
@@ -21,4 +21,6 @@ export class CreateUserDto {
   @MinLength(6, { message: 'Senha deve ter no mínimo 6 caracteres' })
   @MaxLength(20, { message: 'Senha deve ter no máximo 20 caracteres' })
   senha: string;
+  @IsNotEmpty()
+  role: number;
 }

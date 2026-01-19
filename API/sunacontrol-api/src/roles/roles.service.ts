@@ -6,6 +6,7 @@ import { UserRoleEntity } from './user-role.entity';
 import { User } from '../users/users.entity';
 import { CreateRoleDto } from './dto/create-role.dto';
 import { CreateUserRoleDto } from './dto/create-user-role.dto';
+import { UpdateUserRoleDto } from './dto/update-user-role.dto';
 
 @Injectable()
 export class RolesService {
@@ -18,7 +19,7 @@ export class RolesService {
 
     @InjectRepository(User)
     private readonly userRepo: Repository<User>,
-  ) {}
+  ) { }
 
   // Criar nova role
   async create(dto: CreateRoleDto): Promise<RolesEntity> {
@@ -76,4 +77,31 @@ export class RolesService {
       role_name: ur.role.role_name,
     }));
   }
+  async update(updateUserRoleDto: UpdateUserRoleDto): Promise<UserRoleEntity> {
+    const user = await this.userRepo.findOne({
+      where: { id: updateUserRoleDto.user_id },
+    });
+    if (!user) throw new NotFoundException('Usuário não existe');
+
+    const role = await this.rolesRepo.findOne({
+      where: { id: updateUserRoleDto.role_id },
+    });
+    if (!role) throw new NotFoundException('Role não existe');
+
+    const userRole = await this.userRoleRepo.findOne({
+      where: { user: { id: user.id } },
+      relations: ['user'],
+    });
+
+    if (!userRole) {
+      // se não existir, cria
+      const newUserRole = this.userRoleRepo.create({ user, role });
+      return this.userRoleRepo.save(newUserRole);
+    }
+
+    // se existir, atualiza
+    userRole.role = role;
+    return this.userRoleRepo.save(userRole);
+  }
+
 }

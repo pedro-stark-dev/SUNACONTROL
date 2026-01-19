@@ -1,8 +1,9 @@
 import React from 'react'
-import { FaDownload, FaPlus, FaUpload, FaUsers } from 'react-icons/fa'
+import { FaUpload, FaUsers } from 'react-icons/fa'
 import GlobalCard from '../../Components/Cards/GlobalCard'
 import Sidebar from '../../Components/Sidebar/SIdebar'
 import CreationCard from '../../Components/Cards/CreationCard'
+import apiClient from '../../Services/Api'
 const UsersNew = () => {
     return (
         <div className="flex min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
@@ -47,22 +48,42 @@ const UsersNew = () => {
                         title="Create User"
                         fields={[
                             { name: "name", label: "Nome", type: "text" },
+                            { name: "apelido", label: "Apelido", type: "text" },
                             { name: "cpf", label: "CPF", type: "text" },
                             { name: "password", label: "Senha", type: "password" },
-                            { name: "password", label: "Confirmar Senha", type: "password" },
+                            { name: "confirmPassword", label: "Confirmar Senha", type: "password" },
                             {
                                 name: "role",
                                 label: "Cargo",
                                 type: "select",
                                 options: [
-                                    { label: "Admin", value: "admin" },
-                                    { label: "Vendedor", value: "seller" },
-                                    { label: "Operador Corte", value: "cutter" },
-                                    { label: "Operador Extrusão", value: "extruder" },
+                                    { label: "Admin", value: "1" },
+                                    { label: "Vendedor", value: "2" },
+                                    { label: "Operador Corte", value: "3" },
+                                    { label: "Operador Extrusão", value: "4" },
                                 ],
                             },
                         ]}
-                        onSubmit={(data) => console.log(data)} />
+                        onSubmit={async (data) => {
+                            try {
+                                const res = await apiClient.post('/users', {
+                                    nome: data.name,
+                                    apelido: data.apelido,
+                                    cpf: data.cpf,
+                                    senha: data.password,
+                                    role: data.role,
+                                })
+
+                                console.log('Usuário criado:', res.data)
+                            } catch (err) {
+                                if (err.response) {
+                                    console.error(err.response.data)
+                                } else {
+                                    console.error('Erro de conexão')
+                                }
+                            }
+                        }}
+                    />
                 </div>
             </main>
         </div>

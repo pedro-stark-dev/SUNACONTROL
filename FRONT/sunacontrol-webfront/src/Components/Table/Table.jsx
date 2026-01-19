@@ -138,16 +138,6 @@ const Table = ({
         <table className={`w-full ${compact ? 'text-sm' : 'text-base'}`}>
           <thead className="bg-gray-50">
             <tr>
-              {showActions && (
-                <th className="px-6 py-3 text-left">
-                  <input
-                    type="checkbox"
-                    checked={selectedRows.length === paginatedData.length && paginatedData.length > 0}
-                    onChange={toggleSelectAll}
-                    className="rounded text-blue-600 focus:ring-blue-500"
-                  />
-                </th>
-              )}
               
               {columns.map(col => (
                 <th 
@@ -193,16 +183,6 @@ const Table = ({
                   transition-colors duration-150
                 `}
               >
-                {showActions && (
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <input
-                      type="checkbox"
-                      checked={selectedRows.includes(startIndex + index)}
-                      onChange={() => toggleRowSelection(index)}
-                      className="rounded text-blue-600 focus:ring-blue-500"
-                    />
-                  </td>
-                )}
                 
                 {columns.map(col => (
                   <td 

@@ -5,7 +5,7 @@ import { IconBase } from 'react-icons/lib'
 const GlobalCard = ({
     title = "Título",
     subtitle = "subtitulo",
-    value = "0", // Alterado de [] para "0"
+    value = "0",
     iconColor = "text-blue-600",
     iconBg = "bg-purple-100"
 }) => {
