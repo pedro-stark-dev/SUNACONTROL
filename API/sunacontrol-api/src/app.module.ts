@@ -8,6 +8,9 @@ import { User } from './users/users.entity';
 import { RolesEntity } from './roles/roles.entity';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { RecipesModule } from './recipes/recipes.module';
+import { StockService } from './stock/stock.service';
+import { StockModule } from './stock/stock.module';
 
 @Module({
   imports: [
@@ -32,6 +35,8 @@ import { AppService } from './app.service';
     UsersModule,
     RolesModule,
     AuthModule,
+    RecipesModule,
+    StockModule,
   ],
   controllers: [AppController],
   providers: [AppService],

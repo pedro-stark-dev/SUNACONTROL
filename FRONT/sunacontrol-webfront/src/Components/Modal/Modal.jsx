@@ -1,6 +1,6 @@
 // src/Components/Modal/Modal.jsx
 import React, { useEffect } from 'react';
-import { FaTimes, FaSave, FaUserPlus, FaUserEdit } from 'react-icons/fa';
+import { FaTimes, FaSave, FaUserPlus, FaUserEdit, FaCheck, FaCircle, FaDotCircle, FaAccusoft, FaArchive, FaExclamation } from 'react-icons/fa';
 
 const Modal = ({
   isOpen,
@@ -60,11 +60,9 @@ const Modal = ({
         <div className="flex items-center justify-between p-6 border-b">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-lg bg-gradient-to-r from-blue-500 to-blue-600 flex items-center justify-center">
-              {isNew ? (
-                <FaUserPlus className="text-white" />
-              ) : (
-                <FaUserEdit className="text-white" />
-              )}
+              
+                <FaExclamation className="text-white" />
+              
             </div>
 
             <div>
@@ -116,7 +114,7 @@ const Modal = ({
                 </>
               ) : (
                 <>
-                  <FaSave className="mr-2" />
+                  <FaCheck className="mr-2" />
                   {saveText}
                 </>
               )}

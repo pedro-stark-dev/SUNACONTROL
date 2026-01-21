@@ -1,11 +1,11 @@
 import React from 'react'
-import { FaCircle, FaDotCircle, FaUser } from 'react-icons/fa'
-import { IconBase } from 'react-icons/lib'
+import { FaDotCircle } from 'react-icons/fa'
 
 const GlobalCard = ({
     title = "Título",
     subtitle = "subtitulo",
     value = "0",
+    icon: Icon = FaDotCircle, // default garantido
     iconColor = "text-blue-600",
     iconBg = "bg-purple-100"
 }) => {
@@ -17,16 +17,13 @@ const GlobalCard = ({
                     <h3 className="text-2xl font-bold text-gray-900 mt-1">{value}</h3>
                 </div>
                 <div className={`w-12 h-12 rounded-full ${iconBg} flex items-center justify-center`}>
-                    <FaDotCircle className={`${iconColor} text-xl`} />
+                    <Icon className={`text-xl ${iconColor}`} />
                 </div>
             </div>
-            
-            {/* Renderização condicional: só mostra a borda se houver subtítulo */}
+
             {subtitle && (
                 <div className="mt-4 pt-4 border-t border-gray-100">
-                    <span className="text-sm text-gray-600">
-                        {subtitle}
-                    </span>
+                    <span className="text-sm text-gray-600">{subtitle}</span>
                 </div>
             )}
         </div>

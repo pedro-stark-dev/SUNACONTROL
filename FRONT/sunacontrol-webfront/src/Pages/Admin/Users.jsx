@@ -10,9 +10,10 @@ import {
   FaCalendarAlt,
   FaIdCard,
   FaSuitcase,
-  FaIdBadge
+  FaIdBadge,
+  FaExclamationTriangle
 } from 'react-icons/fa';
-import Sidebar from '../../Components/Sidebar/SIdebar'; // Corrigido o nome do arquivo
+import Sidebar from '../../Components/Sidebar/SIdebar';
 import Table from '../../Components/Table/Table';
 import Modal from '../../Components/Modal/Modal';
 import NewUsersCard from '../../Components/Cards/NewUsersCard';
@@ -28,14 +29,17 @@ const Users = () => {
   const [editingUser, setEditingUser] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [saving, setSaving] = useState(false);
-
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [userToDelete, setUserToDelete] = useState(null);
+  const [deleting, setDeleting] = useState(false);
   const [formData, setFormData] = useState({
-    id: 1,
+    id: '',
     nome: '',
     apelido: '',
     cpf: '',
     senha: '',
-    role: 1
+    role: '2',
+    email: '' // Adicionado email que estava faltando
   });
 
   const columns = [
@@ -110,18 +114,48 @@ const Users = () => {
     setFormData({
       id: user.id || '',
       nome: user.nome || '',
+      email: user.email || '', // Adicionado email
       apelido: user.apelido || '',
       cpf: user.cpf?.replace(/\D/g, '') || '',
       senha: '', // não preenche senha
-      role: user.role === 'ADMIN' ? 1 : 2,
+      role: user.role === 'ADMIN' ? '1' : user.role === 'GERENTE' ? '3' : '2', // Convertido para string
     });
 
     setIsModalOpen(true);
   };
 
+  const confirmDelete = (user) => {
+    // Validação simples: não permitir excluir se for admin
+    if (user.role === 'ADMIN') {
+      const adminCount = users.filter(u => u.role === 'ADMIN' && u.status === 'ativo').length;
+      if (adminCount <= 1) {
+        alert('Não é possível excluir o único administrador ativo!');
+        return;
+      }
+    }
+    
+    setUserToDelete(user);
+    setIsDeleteModalOpen(true);
+  };
 
   const handleSaveUser = async () => {
     if (!editingUser) return;
+
+    // Validação simples dos campos obrigatórios
+    if (!formData.nome.trim()) {
+      alert('Nome é obrigatório!');
+      return;
+    }
+
+    if (!formData.email.trim()) {
+      alert('Email é obrigatório!');
+      return;
+    }
+
+    if (!formData.cpf || formData.cpf.length !== 11) {
+      alert('CPF inválido! Deve ter 11 dígitos.');
+      return;
+    }
 
     try {
       setSaving(true);
@@ -138,34 +172,46 @@ const Users = () => {
       setIsModalOpen(false);
       setEditingUser(null);
       fetchUsers();
+      alert('Usuário atualizado com sucesso!');
     } catch (err) {
       console.error(err);
-      alert('Erro ao salvar usuário');
+      alert(err.response?.data?.message || 'Erro ao salvar usuário');
     } finally {
       setSaving(false);
     }
   };
 
+  const handleDeleteUser = async () => {
+    if (!userToDelete) return;
 
+    try {
+      setDeleting(true);
+      await apiClient.delete('/users', { data: { id: userToDelete.id } });
 
-  const handleDelete = async (user) => {
-    if (window.confirm(`Tem certeza que deseja excluir ${user.nome}?`)) {
-      try {
-        await apiClient.delete('/users', {
-          data: { id: user.id }
-        });
-        // Atualizar lista localmente
-        setUsers(users.filter(u => u.id !== user.id));
-      } catch (err) {
-        console.error('Erro ao excluir usuário:', err);
-        alert('Erro ao excluir usuário. Tente novamente.');
-      }
+      // Atualiza a lista localmente
+      setUsers(users.filter(u => u.id !== userToDelete.id));
+      setIsDeleteModalOpen(false);
+      setUserToDelete(null);
+      alert('Usuário excluído com sucesso!');
+    } catch (err) {
+      console.error('Erro ao excluir usuário:', err);
+      alert(err.response?.data?.message || 'Erro ao excluir usuário. Tente novamente.');
+    } finally {
+      setDeleting(false);
     }
   };
 
   const handleStatusToggle = async (user) => {
+    // Validação simples: não permitir inativar o único admin ativo
+    if (user.role === 'ADMIN' && user.status === 'ativo') {
+      const activeAdmins = users.filter(u => u.role === 'ADMIN' && u.status === 'ativo').length;
+      if (activeAdmins <= 1) {
+        alert('Não é possível inativar o único administrador ativo!');
+        return;
+      }
+    }
+
     try {
-      // Supondo que sua API tenha um endpoint para atualizar status
       const newStatus = user.status === 'ativo' ? 'inativo' : 'ativo';
       await apiClient.patch(`/users/${user.id}/status`, { status: newStatus });
 
@@ -173,8 +219,10 @@ const Users = () => {
       setUsers(users.map(u =>
         u.id === user.id ? { ...u, status: newStatus } : u
       ));
+      alert(`Status alterado para ${newStatus === 'ativo' ? 'ativo' : 'inativo'}!`);
     } catch (err) {
       console.error('Erro ao alterar status:', err);
+      alert('Erro ao alterar status');
     }
   };
 
@@ -206,6 +254,7 @@ const Users = () => {
       setUsers(formatted);
     } catch (err) {
       console.error('Erro ao carregar usuários:', err);
+      alert('Erro ao carregar usuários');
     } finally {
       setLoading(false);
     }
@@ -241,7 +290,7 @@ const Users = () => {
                 Exportar
               </button>
               <button
-                onClick={window.location.href}
+                onClick={() => window.location.href = '/users/new'} // Corrigido
                 className="px-4 py-2 bg-gradient-to-r from-blue-600 to-blue-500 text-white rounded-lg hover:from-blue-700 hover:to-blue-600 transition-all shadow-lg hover:shadow-xl flex items-center"
               >
                 <FaPlus className="mr-2" />
@@ -271,7 +320,7 @@ const Users = () => {
               columns={columns}
               data={users}
               onEdit={handleEdit}
-              onDelete={handleDelete}
+              onDelete={confirmDelete} // Alterado para confirmDelete
               onView={(user) => console.log('Visualizar:', user)}
               showActions={true}
               itemsPerPage={5}
@@ -293,14 +342,8 @@ const Users = () => {
                 {
                   icon: <FaUserTimes />,
                   label: 'Excluir',
-                  onClick: handleDelete,
+                  onClick: (user) => confirmDelete(user),
                   color: 'text-red-600 hover:bg-red-100'
-                },
-                {
-                  icon: <FaEllipsisH />,
-                  label: 'Mais',
-                  onClick: (user) => console.log('Mais ações:', user),
-                  color: 'text-gray-600 hover:bg-gray-100'
                 }
               ]}
             />
@@ -308,17 +351,28 @@ const Users = () => {
         </div>
       </main>
 
-      {/* Modal para adicionar/editar usuário */}
+      {/* Modal para editar usuário */}
       {isModalOpen && (
         <Modal
           isOpen={isModalOpen}
           onClose={() => {
             setIsModalOpen(false);
             setEditingUser(null);
+            setFormData({
+              id: '',
+              nome: '',
+              email: '',
+              apelido: '',
+              cpf: '',
+              senha: '',
+              role: '2'
+            });
           }}
           title="Editar Usuário"
           onSave={handleSaveUser}
           isLoading={saving}
+          saveText="Salvar"
+          closeText="Cancelar"
         >
           <UserForm
             formData={formData}
@@ -327,6 +381,44 @@ const Users = () => {
         </Modal>
       )}
 
+      {/* Modal de exclusão */}
+      {isDeleteModalOpen && (
+        <Modal
+          isOpen={isDeleteModalOpen}
+          onClose={() => {
+            setIsDeleteModalOpen(false);
+            setUserToDelete(null);
+          }}
+          title="Confirmar Exclusão"
+          saveText="Excluir"
+          closeText="Cancelar"
+          showCloseButton={true}
+          showSaveButton={true}
+          onSave={handleDeleteUser}
+          isLoading={deleting}
+          danger={true} // Adicionado estilo de perigo
+        >
+          <div className="text-center">
+            <FaExclamationTriangle className="text-red-500 text-4xl mx-auto mb-4" />
+            <p className="text-lg font-semibold text-gray-900 mb-2">
+              Tem certeza que deseja excluir este usuário?
+            </p>
+            <p className="text-gray-600 mb-4">
+              Você está prestes a excluir o usuário <strong>{userToDelete?.nome}</strong>.
+            </p>
+            {userToDelete?.role === 'ADMIN' && (
+              <div className="bg-yellow-50 border-l-4 border-yellow-400 p-3 mb-4">
+                <p className="text-sm text-yellow-700">
+                  <strong>Atenção:</strong> Este usuário é um administrador.
+                </p>
+              </div>
+            )}
+            <p className="text-sm text-gray-500">
+              Esta ação não pode ser desfeita.
+            </p>
+          </div>
+        </Modal>
+      )}
     </div>
   );
 }
